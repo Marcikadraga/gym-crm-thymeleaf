@@ -12,6 +12,7 @@ public class Main {
         server.getConnector().setProperty("address", "127.0.0.1");
         var context = server.addContext("", Files.createDirectories(java.nio.file.Path.of("target/web")).toAbsolutePath().toString());
         context.setParentClassLoader(Main.class.getClassLoader());
+        context.setRequestCharacterEncoding("UTF-8");
         context.setSessionTimeout(15);
         context.setSessionCookieName("GYM_UI");
         var spring = new AnnotationConfigWebApplicationContext();

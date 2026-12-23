@@ -43,8 +43,14 @@
             <label>Lakcím (opcionális)<input name="address"></label>
         </fieldset>
         <fieldset id="coach" hidden disabled>
-            <label>Specializáció azonosítója<input name="specialization" required type="number" min="1" max="999999999"></label>
-            <p>Az alapadatoknál általában 1 – Fitness, 2 – Yoga, 3 – Pilates. Az aktuális azonosítókat belépés után az Edzéstípusok oldalon találod.</p>
+            <label>Specializáció
+                <select name="specialization" required>
+                    <option value="" disabled selected>Válassz specializációt</option>
+                    <option value="1">Fitness</option>
+                    <option value="2">Yoga</option>
+                    <option value="3">Pilates</option>
+                </select>
+            </label>
         </fieldset>
         <button class="secondary">Regisztráció</button>
     </form>
