@@ -72,13 +72,18 @@ public class GymController {
     }
 
     @PostMapping("/login")
-    String login(@RequestParam String role, @RequestParam String username, @RequestParam String password,
+    String login(@RequestParam String username, @RequestParam String password,
                  HttpServletRequest request, RedirectAttributes flash) {
-        validateRole(role);
         if (username.contains(":") || username.isBlank()) throw new ResponseStatusException(BAD_REQUEST);
-        var account = new Account(role, username.trim(), password);
+        var account = new Account("trainees", username.trim(), password);
         api.get(account, "/auth/login");
-        api.get(account, account.path());
+        try {
+            api.get(account, account.path());
+        } catch (RestClientResponseException error) {
+            if (error.getStatusCode().value() != 404) throw error;
+            account = new Account("trainers", account.username(), password);
+            api.get(account, account.path());
+        }
         request.changeSessionId();
         request.getSession().setAttribute("account", account);
         return done(flash, "sessions", "Signed in successfully.");
@@ -97,7 +102,6 @@ public class GymController {
         }
         var credentials = api.send(null, POST, "/" + role, data);
         flash.addFlashAttribute("credentials", credentials);
-        flash.addFlashAttribute("selectedRole", role);
         return done(flash, "sessions", "Account created. Save your sign-in details.");
     }
 
@@ -146,10 +150,20 @@ public class GymController {
     @PostMapping("/training")
     String training(@SessionAttribute Account account, @RequestParam String partner, @RequestParam String name,
                     @RequestParam String date, @RequestParam int duration, RedirectAttributes flash) {
+        var profile = api.get(account, account.path());
+        var partners = profile.path(account.trainer() ? "trainees" : "trainers");
+        boolean assigned = false;
+        for (var person : partners) {
+            if (person.path("username").asText().equals(partner)) {
+                assigned = true;
+                break;
+            }
+        }
+        if (!assigned) return problem(flash, "Select a partner currently assigned to you.");
         String user = account.username();
         api.send(account, POST, "/trainings", Map.of(
-                "traineeUsername", account.trainer() ? partner.trim() : user,
-                "trainerUsername", account.trainer() ? user : partner.trim(),
+                "traineeUsername", account.trainer() ? partner : user,
+                "trainerUsername", account.trainer() ? user : partner,
                 "trainingName", name.trim(), "trainingDate", date, "trainingDuration", duration));
         return done(flash, "sessions", "Training session saved.");
     }
@@ -201,7 +215,7 @@ public class GymController {
                 case 400 -> "Check the form fields and make sure the start date comes before or on the end date.";
                 case 401 -> "Invalid username or password. Try again.";
                 case 403 -> "You do not have permission to perform this action.";
-                case 404 -> "Profile or training type not found. Check the role and ID.";
+                case 404 -> "Profile or training type not found. Check your username or specialization.";
                 default -> "Request failed (HTTP " + status + ").";
             };
         }

@@ -45,11 +45,19 @@
 </section>
 <section th:if="${tab == 'new'}">
     <h2>New session</h2>
-    <form method="post" action="/training">
+    <div th:if="${people.isEmpty()}">
+        <p th:if="${trainer}">No trainees assigned yet. Ask a trainee to select you under My trainers and save their list.</p>
+        <p th:unless="${trainer}">Choose a trainer before adding a session. <a href="/?tab=people">My trainers →</a></p>
+    </div>
+    <form th:unless="${people.isEmpty()}" method="post" action="/training">
         <input th:replace="~{parts :: csrf}">
-        <label><span th:text="${trainer ? 'Trainee username' : 'Trainer username'}"></span>
-            <input name="partner" list="partners" placeholder="Select or enter a username" required></label>
-        <datalist id="partners"><option th:each="person : ${people}" th:value="${person.path('username').asText()}"></option></datalist>
+        <label><span th:text="${trainer ? 'Trainee' : 'Trainer'}"></span>
+            <select name="partner" required>
+                <option value="" selected disabled th:text="${trainer ? 'Select a trainee' : 'Select a trainer'}"></option>
+                <option th:each="person : ${people}" th:value="${person.path('username').asText()}"
+                        th:text="${person.path('firstName').asText() + ' ' + person.path('lastName').asText() + ' (' + person.path('username').asText() + ')'}"></option>
+            </select>
+        </label>
         <label>Session name<input name="name" required></label>
         <div class="row"><label>Date<input type="date" name="date" required></label>
         <label>Duration (minutes)<input name="duration" type="number" min="1" required></label></div>

@@ -23,8 +23,6 @@
     <h2>Sign in</h2>
     <form method="post" action="/login">
         <input th:replace="~{parts :: csrf}">
-        <label>Role<select name="role"><option value="trainees">Trainee</option>
-            <option value="trainers" th:selected="${selectedRole == 'trainers'}">Trainer</option></select></label>
         <label>Username<input name="username" autocomplete="username" required
             th:value="${credentials == null ? '' : credentials.path('username').asText()}"></label>
         <label>Password<input name="password" type="password" autocomplete="current-password" required></label>
