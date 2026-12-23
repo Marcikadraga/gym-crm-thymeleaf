@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="hu" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Belépés · Gym CRM</title>
+<style th:replace="~{style :: theme}"></style>
+</head>
+<body><main>
+<header th:replace="~{parts :: bar}"></header>
+<aside><small>TAGI FELÜLET</small><h1>Az edzéseid<br>egy helyen.</h1>
+<p>Edzésnapló és profilkezelés vendégeknek és edzőknek.</p></aside>
+<div th:replace="~{parts :: messages}"></div>
+<section th:if="${credentials}">
+    <h2>Belépési adataid</h2>
+    <p>Felhasználónév · <b th:text="${credentials.path('username').asText()}"></b></p>
+    Jelszó · <code th:text="${credentials.path('password').asText()}"></code>
+    <p>A jelszót csak most láthatod.</p>
+</section>
+<section th:if="${retry == true}"><a href="/">Vissza az edzéseimhez →</a></section>
+<div class="grid" th:unless="${retry == true}">
+<section>
+    <h2>Bejelentkezés</h2>
+    <form method="post" action="/login">
+        <input th:replace="~{parts :: csrf}">
+        <label>Szerepkör<select name="role"><option value="trainees">Vendég</option>
+            <option value="trainers" th:selected="${selectedRole == 'trainers'}">Edző</option></select></label>
+        <label>Felhasználónév<input name="username" autocomplete="username" required
+            th:value="${credentials == null ? '' : credentials.path('username').asText()}"></label>
+        <label>Jelszó<input name="password" type="password" autocomplete="current-password" required></label>
+        <button>Belépés →</button>
+    </form>
+</section>
+<section>
+    <h2>Új fiók</h2>
+    <form method="post" action="/register">
+        <input th:replace="~{parts :: csrf}">
+        <label>Szerepkör<select name="role" id="role"><option value="trainees">Vendég</option><option value="trainers">Edző</option></select></label>
+        <div class="row"><label>Vezetéknév<input name="lastName" required></label>
+        <label>Keresztnév<input name="firstName" required></label></div>
+        <fieldset id="guest">
+            <label>Születési dátum (opcionális)<input type="date" name="dateOfBirth"></label>
+            <label>Lakcím (opcionális)<input name="address"></label>
+        </fieldset>
+        <fieldset id="coach" hidden disabled>
+            <label>Specializáció azonosítója<input name="specialization" required type="number" min="1" max="999999999"></label>
+            <p>Az alapadatoknál általában 1 – Fitness, 2 – Yoga, 3 – Pilates. Az aktuális azonosítókat belépés után az Edzéstípusok oldalon találod.</p>
+        </fieldset>
+        <button class="secondary">Regisztráció</button>
+    </form>
+</section>
+</div>
+<details th:replace="~{parts :: debug}"></details>
+</main>
+<script>
+const role = document.getElementById('role');
+function changeRole() {
+    const trainer = role.value === 'trainers';
+    const guest = document.getElementById('guest'), coach = document.getElementById('coach');
+    guest.hidden = guest.disabled = trainer;
+    coach.hidden = coach.disabled = !trainer;
+}
+if (role) {
+    role.addEventListener('change', changeRole);
+    window.addEventListener('pageshow', changeRole);
+}
+</script>
+</body></html>
