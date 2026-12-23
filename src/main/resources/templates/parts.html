@@ -2,7 +2,7 @@
     <a class="brand" href="/"><i>///</i> GYM CRM</a>
     <form th:if="${username != null or retry == true}" method="post" action="/logout">
         <input type="hidden" name="csrf" th:value="${csrf}">
-        <button class="light">Kilépés ↗</button>
+        <button class="light">Sign out ↗</button>
     </form>
 </header>
 <div th:fragment="messages">
@@ -10,8 +10,8 @@
     <p class="error" role="alert" th:if="${error}" th:text="${error}"></p>
 </div>
 <details class="debug" th:fragment="debug" th:if="${calls != null or previous != null}">
-    <summary>API-napló</summary>
-    <p>Végpont · HTTP-státusz · válaszidő · tranzakcióazonosító</p>
+    <summary>API log</summary>
+    <p>Endpoint · HTTP status · Response time · Transaction ID</p>
     <code th:each="call : ${previous}" th:text="${call}"></code>
     <code th:each="call : ${calls}" th:text="${call}"></code>
 </details>

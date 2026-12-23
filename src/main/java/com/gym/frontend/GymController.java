@@ -81,7 +81,7 @@ public class GymController {
         api.get(account, account.path());
         request.changeSessionId();
         request.getSession().setAttribute("account", account);
-        return done(flash, "sessions", "Sikeres bejelentkezés.");
+        return done(flash, "sessions", "Signed in successfully.");
     }
 
     @PostMapping("/register")
@@ -90,7 +90,7 @@ public class GymController {
         var data = names(form);
         if (role.equals("trainers")) {
             String id = form.getOrDefault("specialization", "");
-            if (!id.matches("[1-9][0-9]{0,8}")) return problem(flash, "Adj meg egy pozitív edzéstípus-azonosítót.");
+            if (!id.matches("[1-9][0-9]{0,8}")) return problem(flash, "Select a training type.");
             data.put("specializationId", Long.valueOf(id));
         } else {
             addDetails(data, form);
@@ -98,7 +98,7 @@ public class GymController {
         var credentials = api.send(null, POST, "/" + role, data);
         flash.addFlashAttribute("credentials", credentials);
         flash.addFlashAttribute("selectedRole", role);
-        return done(flash, "sessions", "Sikeres regisztráció. Mentsd el a belépési adatokat!");
+        return done(flash, "sessions", "Account created. Save your sign-in details.");
     }
 
     @PostMapping("/profile")
@@ -107,13 +107,13 @@ public class GymController {
         if (!account.trainer()) addDetails(data, form);
         data.put("isActive", api.get(account, account.path()).path("isActive").asBoolean());
         api.send(account, PUT, account.path(), data);
-        return done(flash, "profile", "Profil mentve.");
+        return done(flash, "profile", "Profile saved.");
     }
 
     @PostMapping("/status")
     String status(@SessionAttribute Account account, @RequestParam boolean active, RedirectAttributes flash) {
         api.send(account, PATCH, account.path() + "/status", Map.of("isActive", active));
-        return done(flash, "profile", active ? "Profil aktiválva." : "Profil deaktiválva.");
+        return done(flash, "profile", active ? "Profile activated." : "Profile deactivated.");
     }
 
     @PostMapping("/password")
@@ -121,7 +121,7 @@ public class GymController {
                     HttpSession session, RedirectAttributes flash) {
         api.send(account, PUT, "/auth/password", Map.of("newPassword", newPassword));
         session.setAttribute("account", new Account(account.role(), account.username(), newPassword));
-        return done(flash, "profile", "Jelszó módosítva.");
+        return done(flash, "profile", "Password changed.");
     }
 
     @PostMapping("/delete")
@@ -130,7 +130,7 @@ public class GymController {
         if (account.trainer() || !account.username().equals(confirm)) throw new ResponseStatusException(FORBIDDEN);
         api.send(account, DELETE, account.path(), null);
         session.invalidate();
-        return done(flash, "sessions", "Vendégfiók törölve.");
+        return done(flash, "sessions", "Trainee account deleted.");
     }
 
     @PostMapping("/trainers")
@@ -140,7 +140,7 @@ public class GymController {
         var selected = Arrays.stream(names == null ? new String[0] : names)
                 .distinct().map(name -> Map.of("username", name)).toList();
         api.send(account, PUT, account.path() + "/trainers", Map.of("trainers", selected));
-        return done(flash, "people", "Edzőlista mentve.");
+        return done(flash, "people", "Trainer list saved.");
     }
 
     @PostMapping("/training")
@@ -151,7 +151,7 @@ public class GymController {
                 "traineeUsername", account.trainer() ? partner.trim() : user,
                 "trainerUsername", account.trainer() ? user : partner.trim(),
                 "trainingName", name.trim(), "trainingDate", date, "trainingDuration", duration));
-        return done(flash, "sessions", "Edzés rögzítve.");
+        return done(flash, "sessions", "Training session saved.");
     }
 
     @PostMapping("/logout")
@@ -193,16 +193,16 @@ public class GymController {
     @ExceptionHandler(RestClientException.class)
     String apiError(RestClientException error, Model model, HttpSession session, HttpServletRequest request,
                     RedirectAttributes flash) {
-        String message = "A háttérszolgáltatás nem elérhető. Ellenőrizd a 8080-as portot.";
+        String message = "Cannot reach the backend. Check that it is running on port 8080.";
         if (error instanceof RestClientResponseException response) {
             int status = response.getStatusCode().value();
             if (status == 401) session.removeAttribute("account");
             message = switch (status) {
-                case 400 -> "Ellenőrizd a mezőket és a dátumok sorrendjét.";
-                case 401 -> "Hibás belépési adatok. Próbáld újra!";
-                case 403 -> "Nincs jogosultságod ehhez a művelethez.";
-                case 404 -> "Nincs ilyen profil vagy edzéstípus. Ellenőrizd a szerepkört és az azonosítót.";
-                default -> "Sikertelen kérés (HTTP " + status + ").";
+                case 400 -> "Check the form fields and make sure the start date comes before or on the end date.";
+                case 401 -> "Invalid username or password. Try again.";
+                case 403 -> "You do not have permission to perform this action.";
+                case 404 -> "Profile or training type not found. Check the role and ID.";
+                default -> "Request failed (HTTP " + status + ").";
             };
         }
         if ("POST".equals(request.getMethod())) return problem(flash, message);

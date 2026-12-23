@@ -1,17 +1,19 @@
-# Gym CRM – Thymeleaf tesztfelület
+# Gym CRM – Thymeleaf test frontend
 
-A gym-crm feature/rest ágához készült, külön futó Java 21-es alkalmazás. A felület kizárólag a REST API-t használja.
+This Java 21 application uses the REST API on the gym-crm feature/rest branch.
 
-## Indítás
+## Run locally
 
-1. Indítsd el a gym-crm backend Main osztályát a szokásos adatbázis-beállításokkal a 8080-as porton.
-2. A frontend pom.xml fájljának könyvtárában futtasd a `mvn clean compile exec:java` parancsot. IntelliJ-ben a com.gym.frontend.Main is indítható.
-3. Nyisd meg a http://127.0.0.1:8081/ címet. Codespaces-ben a két projekt ugyanabban a környezetben fusson, a 8081-es portot privát módon nyisd meg.
+1. Start the gym-crm backend on port 8080 with your usual database settings.
+2. Run `mvn clean compile exec:java` from the directory containing the frontend pom.xml, or run com.gym.frontend.Main in IntelliJ.
+3. Open http://127.0.0.1:8081/ in your browser. In GitHub Codespaces, run both projects in the same codespace and forward port 8081 privately.
 
-A gym.api rendszerparaméter alapértéke http://127.0.0.1:8080/api, a ui.port értéke 8081.
+The gym.api system property defaults to http://127.0.0.1:8080/api and ui.port defaults to 8081.
 
-## Kipróbálás
+## Try it out
 
-Regisztrálj egy edzőt létező edzéstípus-azonosítóval, majd egy vendéget. Mindkét generált jelszót jegyezd fel, mert csak egyszer jelennek meg. A típuslista csak belépés után érhető el. Vendégként jelöld ki és mentsd el az edzőt, majd rögzíts egy edzést. Nézd meg mindkét fiókkal az edzéslistát és az oldal alján az API-naplót.
+Register a trainer and select a specialization. The dropdown assumes the default database IDs for Fitness (1), Yoga (2) and Pilates (3). The training types endpoint requires authentication.
 
-Csak saját tesztadatokkal használd. A módosítások valóban bekerülnek a backend adatbázisába. A vendég törlése az edzéseit is törli. A Basic Auth miatt a frontend a jelszót a szerveroldali munkamenetben tárolja kilépésig vagy 15 perc inaktivitásig. A helyi HTTP-kapcsolat titkosítatlan.
+Register a trainee. Save each generated password when it appears, as you will only see it once. Sign in as the trainee, select the trainer, save the list and add a session. Check the session lists in both accounts and open the API log at the bottom of the page.
+
+Use test data only. Changes affect the backend database. Deleting a trainee also deletes their sessions. The frontend stores the password in the server session for HTTP Basic authentication until sign-out or 15 minutes of inactivity. Local HTTP traffic is unencrypted.

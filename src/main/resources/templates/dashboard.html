@@ -1,67 +1,67 @@
 <!DOCTYPE html>
-<html lang="hu" xmlns:th="http://www.thymeleaf.org">
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Edzésnapló · Gym CRM</title>
+<title>Training log · Gym CRM</title>
 <style th:replace="~{style :: theme}"></style>
 </head>
 <body><main>
 <header th:replace="~{parts :: bar}"></header>
 <aside>
-    <small th:text="${trainer ? 'EDZŐ' : 'VENDÉG'}"></small>
+    <small th:text="${trainer ? 'TRAINER' : 'TRAINEE'}"></small>
     <h1 th:text="${profile.path('firstName').asText() + ' ' + profile.path('lastName').asText()}"></h1>
     <span th:text="${username}"></span> ·
-    <span th:text="${profile.path('isActive').asBoolean() ? 'Aktív' : 'Inaktív'}"></span>
+    <span th:text="${profile.path('isActive').asBoolean() ? 'Active' : 'Inactive'}"></span>
     <span th:if="${trainer}" th:text="${' · ' + profile.path('specialization').asText()}"></span>
 </aside>
 <nav>
-    <a href="/" th:classappend="${tab == 'sessions'} ? 'active'">Edzéseim</a>
+    <a href="/" th:classappend="${tab == 'sessions'} ? 'active'">My sessions</a>
     <a href="/?tab=people" th:classappend="${tab == 'people'} ? 'active'"
-       th:text="${(trainer ? 'Vendégeim' : 'Edzőim') + ' (' + people.size() + ')'}"></a>
-    <a href="/?tab=types" th:classappend="${tab == 'types'} ? 'active'">Edzéstípusok</a>
-    <a href="/?tab=profile" th:classappend="${tab == 'profile'} ? 'active'">Profilom</a>
-    <a class="cta" href="/?tab=new">＋ Új edzés</a>
+       th:text="${(trainer ? 'My trainees' : 'My trainers') + ' (' + people.size() + ')'}"></a>
+    <a href="/?tab=types" th:classappend="${tab == 'types'} ? 'active'">Training types</a>
+    <a href="/?tab=profile" th:classappend="${tab == 'profile'} ? 'active'">My profile</a>
+    <a class="cta" href="/?tab=new">＋ New session</a>
 </nav>
 <div th:replace="~{parts :: messages}"></div>
 <section th:if="${tab == 'sessions'}">
-    <h2>Edzéseim <span class="count" th:text="${trainings.size()}"></span></h2>
+    <h2>My sessions <span class="count" th:text="${trainings.size()}"></span></h2>
     <form method="get" class="row search">
-        <label>Ettől<input name="fromDate" type="date" th:value="${filters['fromDate']}"></label>
-        <label>Eddig<input name="toDate" type="date" th:value="${filters['toDate']}"></label>
-        <label><span th:text="${trainer ? 'Vendég neve' : 'Edző neve'}"></span><input name="name" th:value="${filters['name']}"></label>
-        <label th:unless="${trainer}">Edzéstípus<input name="trainingType" th:value="${filters['trainingType']}"></label>
-        <button class="secondary">Szűrés</button><a href="/">Törlés</a>
+        <label>From<input name="fromDate" type="date" th:value="${filters['fromDate']}"></label>
+        <label>To<input name="toDate" type="date" th:value="${filters['toDate']}"></label>
+        <label><span th:text="${trainer ? 'Trainee name' : 'Trainer name'}"></span><input name="name" th:value="${filters['name']}"></label>
+        <label th:unless="${trainer}">Training type<input name="trainingType" th:value="${filters['trainingType']}"></label>
+        <button class="secondary">Filter</button><a href="/">Clear filters</a>
     </form>
-    <p th:if="${trainings.isEmpty()}">Nincs megjeleníthető edzés. <a href="/?tab=new">Edzés rögzítése →</a></p>
+    <p th:if="${trainings.isEmpty()}">No sessions to show. <a href="/?tab=new">Add a session →</a></p>
     <article th:each="item : ${trainings}">
         <div><time th:text="${item.path('trainingDate').asText()}"></time>
-            <span class="pill" th:text="${item.path('trainingDate').asText().compareTo(today) >= 0 ? 'Mai vagy közelgő' : 'Korábbi'}"></span></div>
+            <span class="pill" th:text="${item.path('trainingDate').asText().compareTo(today) >= 0 ? 'Today or upcoming' : 'Past'}"></span></div>
         <b th:text="${item.path('trainingName').asText()}"></b>
         <span th:text="${item.path('trainingType').asText()}"></span>
         <span th:text="${item.path(trainer ? 'traineeName' : 'trainerName').asText()}"></span>
-        <span th:text="${item.path('trainingDuration').asText() + ' perc'}"></span>
+        <span th:text="${item.path('trainingDuration').asText() + ' min'}"></span>
     </article>
 </section>
 <section th:if="${tab == 'new'}">
-    <h2>Új edzés</h2>
+    <h2>New session</h2>
     <form method="post" action="/training">
         <input th:replace="~{parts :: csrf}">
-        <label><span th:text="${trainer ? 'Vendég felhasználóneve' : 'Edző felhasználóneve'}"></span>
-            <input name="partner" list="partners" placeholder="Válassz vagy írj be egy felhasználónevet" required></label>
+        <label><span th:text="${trainer ? 'Trainee username' : 'Trainer username'}"></span>
+            <input name="partner" list="partners" placeholder="Select or enter a username" required></label>
         <datalist id="partners"><option th:each="person : ${people}" th:value="${person.path('username').asText()}"></option></datalist>
-        <label>Edzés neve<input name="name" required></label>
-        <div class="row"><label>Dátum<input type="date" name="date" required></label>
-        <label>Időtartam (perc)<input name="duration" type="number" min="1" required></label></div>
-        <p>Az edzés típusát az edző specializációja határozza meg.</p>
-        <button>Edzés mentése</button>
+        <label>Session name<input name="name" required></label>
+        <div class="row"><label>Date<input type="date" name="date" required></label>
+        <label>Duration (minutes)<input name="duration" type="number" min="1" required></label></div>
+        <p>The trainer’s specialization determines the training type.</p>
+        <button>Save session</button>
     </form>
 </section>
 <section th:if="${tab == 'people'}">
-    <h2 th:text="${trainer ? 'Vendégeim' : 'Edzőim'}"></h2>
+    <h2 th:text="${trainer ? 'My trainees' : 'My trainers'}"></h2>
     <form method="post" action="/trainers">
         <input th:replace="~{parts :: csrf}">
-        <p th:if="${people.isEmpty()}">Még nincs hozzárendelés.</p>
+        <p th:if="${people.isEmpty()}">No assignments yet.</p>
         <article th:each="person : ${people}">
             <label class="choice"><input th:unless="${trainer}" type="checkbox" name="names" checked th:value="${person.path('username').asText()}">
                 <b th:text="${person.path('firstName').asText() + ' ' + person.path('lastName').asText()}"></b></label>
@@ -69,57 +69,57 @@
             <span th:unless="${trainer}" th:text="${person.path('specialization').asText()}"></span>
         </article>
         <div th:unless="${trainer}">
-            <h3>Elérhető edzők</h3>
-            <p th:if="${available.isEmpty()}">Nincs további aktív edző.</p>
+            <h3>Available trainers</h3>
+            <p th:if="${available.isEmpty()}">No other active trainers are available.</p>
             <article th:each="person : ${available}">
                 <label class="choice"><input type="checkbox" name="names" th:value="${person.path('username').asText()}">
                     <b th:text="${person.path('firstName').asText() + ' ' + person.path('lastName').asText()}"></b></label>
                 <span th:text="${person.path('username').asText()}"></span>
                 <span th:text="${person.path('specialization').asText()}"></span>
             </article>
-            <p>Mentés után csak a bejelölt edzők maradnak a listádon.</p>
-            <button>Edzőlista mentése</button>
+            <p>Only selected trainers will stay on your list when you save.</p>
+            <button>Save trainer list</button>
         </div>
     </form>
 </section>
 <section th:if="${tab == 'types'}">
-    <h2>Edzéstípusok</h2>
+    <h2>Training types</h2>
     <article th:each="item : ${types}"><b th:text="${item.path('trainingType').asText()}"></b>
     <span th:text="${'ID · ' + item.path('id').asText()}"></span></article>
 </section>
 <div class="grid" th:if="${tab == 'profile'}">
 <section>
-    <h2>Profilom</h2>
+    <h2>My profile</h2>
     <form method="post" action="/profile">
         <input th:replace="~{parts :: csrf}">
-        <label>Vezetéknév<input name="lastName" required th:value="${profile.path('lastName').asText()}"></label>
-        <label>Keresztnév<input name="firstName" required th:value="${profile.path('firstName').asText()}"></label>
+        <label>Last name<input name="lastName" required th:value="${profile.path('lastName').asText()}"></label>
+        <label>First name<input name="firstName" required th:value="${profile.path('firstName').asText()}"></label>
         <div th:unless="${trainer}">
-            <label>Születési dátum<input name="dateOfBirth" type="date" th:value="${profile.path('dateOfBirth').asText('')}"></label>
-            <label>Lakcím<input name="address" th:value="${profile.path('address').asText('')}"></label>
+            <label>Date of birth<input name="dateOfBirth" type="date" th:value="${profile.path('dateOfBirth').asText('')}"></label>
+            <label>Address<input name="address" th:value="${profile.path('address').asText('')}"></label>
         </div>
-        <button>Profil mentése</button>
+        <button>Save profile</button>
     </form>
 </section>
 <section>
-    <h2>Fiókbeállítások</h2>
+    <h2>Account settings</h2>
     <form method="post" action="/password">
         <input th:replace="~{parts :: csrf}">
-        <label>Új jelszó<input name="newPassword" type="password" required autocomplete="new-password"></label>
-        <button class="secondary">Jelszó módosítása</button>
+        <label>New password<input name="newPassword" type="password" required autocomplete="new-password"></label>
+        <button class="secondary">Change password</button>
     </form>
     <form method="post" action="/status">
         <input th:replace="~{parts :: csrf}">
         <input name="active" type="hidden" th:value="${!profile.path('isActive').asBoolean()}">
-        <button class="light" th:text="${profile.path('isActive').asBoolean() ? 'Deaktiválás' : 'Aktiválás'}"></button>
+        <button class="light" th:text="${profile.path('isActive').asBoolean() ? 'Deactivate' : 'Activate'}"></button>
     </form>
     <details th:unless="${trainer}">
-        <summary>Fiók végleges törlése</summary>
+        <summary>Delete account permanently</summary>
         <form method="post" action="/delete">
             <input th:replace="~{parts :: csrf}">
-            <p>A profil és az összes hozzá tartozó edzés végleg törlődik.</p>
-            <label>Megerősítéshez írd be a felhasználóneved<input name="confirm" required autocomplete="off"></label>
-            <button class="danger">Végleges törlés</button>
+            <p>This will permanently delete your profile and all your training sessions.</p>
+            <label>Enter your username to confirm<input name="confirm" required autocomplete="off"></label>
+            <button class="danger">Delete permanently</button>
         </form>
     </details>
 </section>

@@ -1,58 +1,58 @@
 <!DOCTYPE html>
-<html lang="hu" xmlns:th="http://www.thymeleaf.org">
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Belépés · Gym CRM</title>
+<title>Sign in · Gym CRM</title>
 <style th:replace="~{style :: theme}"></style>
 </head>
 <body><main>
 <header th:replace="~{parts :: bar}"></header>
-<aside><small>TAGI FELÜLET</small><h1>Az edzéseid<br>egy helyen.</h1>
-<p>Edzésnapló és profilkezelés vendégeknek és edzőknek.</p></aside>
+<aside><small>MEMBER AREA</small><h1>Your training,<br>all in one place.</h1>
+<p>Trainers and trainees can track sessions and manage their profiles here.</p></aside>
 <div th:replace="~{parts :: messages}"></div>
 <section th:if="${credentials}">
-    <h2>Belépési adataid</h2>
-    <p>Felhasználónév · <b th:text="${credentials.path('username').asText()}"></b></p>
-    Jelszó · <code th:text="${credentials.path('password').asText()}"></code>
-    <p>A jelszót csak most láthatod.</p>
+    <h2>Your sign-in details</h2>
+    <p>Username · <b th:text="${credentials.path('username').asText()}"></b></p>
+    Password · <code th:text="${credentials.path('password').asText()}"></code>
+    <p>This is the only time you’ll see your password.</p>
 </section>
-<section th:if="${retry == true}"><a href="/">Vissza az edzéseimhez →</a></section>
+<section th:if="${retry == true}"><a href="/">Back to my sessions →</a></section>
 <div class="grid" th:unless="${retry == true}">
 <section>
-    <h2>Bejelentkezés</h2>
+    <h2>Sign in</h2>
     <form method="post" action="/login">
         <input th:replace="~{parts :: csrf}">
-        <label>Szerepkör<select name="role"><option value="trainees">Vendég</option>
-            <option value="trainers" th:selected="${selectedRole == 'trainers'}">Edző</option></select></label>
-        <label>Felhasználónév<input name="username" autocomplete="username" required
+        <label>Role<select name="role"><option value="trainees">Trainee</option>
+            <option value="trainers" th:selected="${selectedRole == 'trainers'}">Trainer</option></select></label>
+        <label>Username<input name="username" autocomplete="username" required
             th:value="${credentials == null ? '' : credentials.path('username').asText()}"></label>
-        <label>Jelszó<input name="password" type="password" autocomplete="current-password" required></label>
-        <button>Belépés →</button>
+        <label>Password<input name="password" type="password" autocomplete="current-password" required></label>
+        <button>Sign in →</button>
     </form>
 </section>
 <section>
-    <h2>Új fiók</h2>
+    <h2>Create an account</h2>
     <form method="post" action="/register">
         <input th:replace="~{parts :: csrf}">
-        <label>Szerepkör<select name="role" id="role"><option value="trainees">Vendég</option><option value="trainers">Edző</option></select></label>
-        <div class="row"><label>Vezetéknév<input name="lastName" required></label>
-        <label>Keresztnév<input name="firstName" required></label></div>
+        <label>Role<select name="role" id="role"><option value="trainees">Trainee</option><option value="trainers">Trainer</option></select></label>
+        <div class="row"><label>Last name<input name="lastName" required></label>
+        <label>First name<input name="firstName" required></label></div>
         <fieldset id="guest">
-            <label>Születési dátum (opcionális)<input type="date" name="dateOfBirth"></label>
-            <label>Lakcím (opcionális)<input name="address"></label>
+            <label>Date of birth (optional)<input type="date" name="dateOfBirth"></label>
+            <label>Address (optional)<input name="address"></label>
         </fieldset>
         <fieldset id="coach" hidden disabled>
-            <label>Specializáció
+            <label>Specialization
                 <select name="specialization" required>
-                    <option value="" disabled selected>Válassz specializációt</option>
+                    <option value="" disabled selected>Select a specialization</option>
                     <option value="1">Fitness</option>
                     <option value="2">Yoga</option>
                     <option value="3">Pilates</option>
                 </select>
             </label>
         </fieldset>
-        <button class="secondary">Regisztráció</button>
+        <button class="secondary">Register</button>
     </form>
 </section>
 </div>
